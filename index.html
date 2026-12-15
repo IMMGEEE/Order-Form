@@ -305,22 +305,7 @@
     <form id="orderForm" novalidate>
       <div class="card">
         <div class="section-title">
-          <span>1. 주문 제품 선택</span>
-          <span class="badge">수량 조절 가능</span>
-        </div>
-
-        <div class="product-list" id="mainProducts"></div>
-
-        <div class="custom-divider">
-          <span>기타 제품 (직접 입력)</span>
-          <button type="button" class="btn-add-custom" id="addCustomBtn">+ 제품 추가</button>
-        </div>
-        <div id="customProducts"></div>
-      </div>
-
-      <div class="card">
-        <div class="section-title">
-          <span>2. 택배 배송 정보</span>
+          <span>1. 주문처 · 배송 정보</span>
         </div>
 
         <div class="field">
@@ -347,6 +332,21 @@
           <label for="memo">배송 메모 (선택)</label>
           <textarea id="memo" rows="2" placeholder="부재 시 문 앞, 경비실 등 요청사항"></textarea>
         </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">
+          <span>2. 주문 제품 선택</span>
+          <span class="badge">수량 조절 가능</span>
+        </div>
+
+        <div class="product-list" id="mainProducts"></div>
+
+        <div class="custom-divider">
+          <span>기타 제품 (직접 입력)</span>
+          <button type="button" class="btn-add-custom" id="addCustomBtn">+ 제품 추가</button>
+        </div>
+        <div id="customProducts"></div>
       </div>
 
       <div class="error-msg" id="errorMsg"></div>
