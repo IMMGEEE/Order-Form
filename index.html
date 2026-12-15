@@ -293,6 +293,24 @@
       margin-top: 8px;
       display: none;
     }
+    .success-msg {
+      display: none;
+      background: #eafaf1;
+      border: 1px solid #b7e4c7;
+      color: #0b7a45;
+      font-size: 14px;
+      font-weight: 600;
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+    .success-msg.show {
+      display: block;
+    }
+    .btn-submit:disabled {
+      background: #9ec7fa;
+      cursor: default;
+    }
   </style>
 </head>
 <body>
@@ -354,6 +372,7 @@
     </form>
 
     <div class="summary-box" id="summaryBox">
+      <div class="success-msg" id="successMsg">✅ 주문이 구글 시트에 접수되었어요!</div>
       <h3>✅ 주문 내역이 정리되었어요</h3>
       <div class="summary-text" id="summaryText"></div>
       <button type="button" class="btn-copy" id="copyBtn">주문 내역 복사하기</button>
@@ -361,6 +380,9 @@
   </div>
 
   <script>
+    // Google Apps Script 웹 앱 URL (제품 주문 접수 시트로 주문을 전송)
+    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxWYjPCegOFpbEgJnT_NSSD4LvJphQpezgsUAgVcbwxELKPTJn_Sf5eEGyupfOe14I6RQ/exec';
+
     const MAIN_PRODUCTS = ['P-1000', 'CB-700', 'P-plus', 'P-print', 'CB-Fomula'];
     const mainListEl = document.getElementById('mainProducts');
     const customListEl = document.getElementById('customProducts');
@@ -453,10 +475,11 @@
       }).open();
     });
 
-    document.getElementById('orderForm').addEventListener('submit', (e) => {
+    document.getElementById('orderForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const errEl = document.getElementById('errorMsg');
       errEl.style.display = 'none';
+      document.getElementById('successMsg').classList.remove('show');
 
       const items = [];
       document.querySelectorAll('#mainProducts .product-item').forEach((row) => {
@@ -508,6 +531,38 @@
       const box = document.getElementById('summaryBox');
       box.classList.add('show');
       box.scrollIntoView({ behavior: 'smooth' });
+
+      // 구글 시트로 주문 전송
+      const fullAddress = `(${postcode}) ${roadAddress}${detailAddress ? ' ' + detailAddress : ''}`;
+      const itemsText = memo ? `${items.join('\n')}\n[메모] ${memo}` : items.join('\n');
+      const payload = {
+        name: receiverName,
+        phone: receiverPhone,
+        address: fullAddress,
+        items: itemsText,
+      };
+
+      const submitBtn = e.target.querySelector('.btn-submit');
+      const originalLabel = submitBtn.textContent;
+      submitBtn.disabled = true;
+      submitBtn.textContent = '전송 중...';
+
+      try {
+        await fetch(APPS_SCRIPT_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload),
+        });
+        document.getElementById('successMsg').classList.add('show');
+        box.scrollIntoView({ behavior: 'smooth' });
+      } catch (err) {
+        errEl.textContent = '시트 전송에 실패했어요. 아래 주문 내역을 복사해 전달해 주세요.';
+        errEl.style.display = 'block';
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = originalLabel;
+      }
     });
 
     document.getElementById('copyBtn').addEventListener('click', async () => {
